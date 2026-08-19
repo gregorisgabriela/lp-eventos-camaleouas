@@ -1,0 +1,822 @@
+/* ===============================================================
+   LP Cobertura de Eventos — Camaleouas
+   CSS escrito à mão, sem framework. Ordem: tokens, base, texto,
+   mídia, seções, responsivo.
+   =============================================================== */
+
+:root {
+  --bg: #0a0a0a;
+  --bg-alto: #141312;
+  --ink: #ece8e1;
+  --ink-medio: #a5a099;
+  --muted: #8b877f;
+  --linha: rgba(236, 232, 225, 0.12);
+  --accent: #ff6000;
+
+  --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua',
+    Georgia, ui-serif, serif;
+  --sans: ui-sans-serif, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+
+  --largura: 1180px;
+  --margem: 24px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  /* o "ver filmes" do hero é o único link interno; rolar de repente
+     quebraria a leitura da primeira dobra */
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+img,
+video,
+iframe {
+  display: block;
+  max-width: 100%;
+}
+
+/* Grão de filme por cima de tudo — o que dá a textura "cinema" */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------- texto ---------- */
+
+.display {
+  /* balance distribui as linhas e evita a última com uma palavra só */
+  text-wrap: balance;
+  font-family: var(--serif);
+  font-weight: 400;
+  letter-spacing: -0.018em;
+  line-height: 1.08;
+  margin: 0;
+}
+
+.rotulo {
+  margin: 0;
+  font-size: 0.6875rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.corpo {
+  font-size: 0.975rem;
+  line-height: 1.75;
+  color: var(--ink-medio);
+  margin: 0;
+  text-wrap: pretty;
+}
+
+/* ---------- entrada por scroll ---------- */
+
+[data-revelar] {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 1s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+[data-revelar].visivel {
+  opacity: 1;
+  transform: none;
+}
+/* Sem JS o conteúdo não pode ficar invisível */
+@media (scripting: none) {
+  [data-revelar] { opacity: 1; transform: none; }
+}
+
+/* ---------- peças de mídia ---------- */
+
+.peca {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #121110;
+  transition:
+    box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* O fio precisa ser uma camada por cima: sombra interna fica atrás do
+   vídeo e some. Sem largura no layout, então nada se desloca. */
+.peca::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border: 1px solid rgba(236, 232, 225, 0.1);
+  border-radius: inherit;
+  pointer-events: none;
+  transition:
+    border-color 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    border-width 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.case:hover .peca,
+.filme:hover .peca {
+  transform: translateY(-3px);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+}
+/* no hover o fio acende no laranja da marca */
+.case:hover .peca::after,
+.filme:hover .peca::after {
+  border-width: 2px;
+  border-color: var(--accent);
+}
+.peca[data-proporcao='3-2'] { aspect-ratio: 3 / 2; }
+.peca[data-proporcao='16-9'] { aspect-ratio: 16 / 9; }
+
+.peca img,
+.peca video,
+.peca iframe {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 0;
+  transition: transform 1.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.peca:hover img,
+.peca:hover video {
+  transform: scale(1.04);
+}
+
+/* Placeholder: mantém a proporção enquanto não há frame real */
+.peca.vazia,
+.hero-fundo.vazia {
+  background:
+    repeating-linear-gradient(
+      115deg,
+      rgba(236, 232, 225, 0.035) 0px,
+      rgba(236, 232, 225, 0.035) 1px,
+      transparent 1px,
+      transparent 9px
+    ),
+    linear-gradient(150deg, #1b1a18 0%, #121110 55%, #0d0c0c 100%);
+}
+.peca.vazia::before,
+.hero-fundo.vazia::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 90% at 25% 15%, rgba(255, 96, 0, 0.09) 0%, transparent 60%);
+}
+.peca .legenda {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  padding: 20px;
+  opacity: 0.7;
+  z-index: 1;
+}
+
+.peca-botao {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  background: linear-gradient(to top, rgba(6, 6, 6, 0.5), rgba(6, 6, 6, 0.2));
+  font: inherit;
+  color: var(--ink);
+}
+
+/* O play é o convite principal de cada case: círculo cheio na cor da
+   marca, grande o suficiente pra ser visto de longe. */
+.peca-play {
+  width: 68px;
+  height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+/* o triângulo tem o peso visual à esquerda; 2px pra direita centram ele */
+.peca-play svg { transform: translateX(2px); }
+.peca-botao:hover .peca-play { transform: scale(1.08); }
+
+.peca-rotulo {
+  font-size: 0.6875rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-weight: 500;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.6);
+}
+
+.peca-botao:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+}
+
+/* ---------- estrutura ---------- */
+
+.secao {
+  width: 100%;
+  max-width: var(--largura);
+  margin: 0 auto;
+  padding: 96px var(--margem);
+}
+
+.regua {
+  max-width: var(--largura);
+  margin: 0 auto;
+  padding: 0 var(--margem);
+}
+.regua span {
+  display: block;
+  height: 1px;
+  background: var(--linha);
+}
+
+.editorial {
+  display: grid;
+  gap: 40px;
+}
+
+/* ---------- hero ---------- */
+
+.hero {
+  position: relative;
+  min-height: 92svh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.hero-fundo {
+  position: absolute;
+  inset: 0;
+}
+.hero-fundo video,
+.hero-fundo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.hero-veu {
+  position: absolute;
+  inset: 0;
+  /* Duas rampas: uma de baixo pra cima, que assenta o texto, e outra
+     da esquerda pra direita, que preserva a imagem do lado livre. */
+  background:
+    linear-gradient(to top, rgba(10, 10, 10, 0.97) 0%, rgba(10, 10, 10, 0.72) 32%, rgba(10, 10, 10, 0.4) 62%, rgba(10, 10, 10, 0.6) 100%),
+    linear-gradient(to right, rgba(10, 10, 10, 0.8) 0%, rgba(10, 10, 10, 0.45) 45%, rgba(10, 10, 10, 0.1) 100%);
+}
+.marca {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 32px var(--margem);
+}
+.marca .logo {
+  height: 30px;
+  width: auto;
+  opacity: 0.92;
+}
+.marca .rodape-logo { height: 24px; }
+
+/* Vídeo de fundo vindo do YouTube: o iframe não aceita object-fit,
+   então ele é esticado além da tela e centralizado pra cobrir. */
+.hero-fundo iframe {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 100vw;
+  height: 56.25vw;
+  min-height: 100%;
+  min-width: 177.78vh;
+  border: 0;
+  pointer-events: none;
+}
+
+.hero-texto {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  max-width: var(--largura);
+  margin: 0 auto;
+  padding: 0 var(--margem) 56px;
+}
+/* Título e texto de apoio dividem a base do hero. No celular
+   empilham; a partir de 900px ficam lado a lado, alinhados por baixo. */
+.hero-grade {
+  display: grid;
+  gap: 28px;
+  width: 100%;
+}
+.hero h1 {
+  max-width: 18ch;
+  font-size: clamp(2.3rem, 5.4vw, 4.5rem);
+  line-height: 1.02;
+  /* text-wrap evita a última linha com uma palavra só; os &nbsp; no
+     HTML garantem o mesmo em quem ainda não suporta a propriedade */
+  text-wrap: balance;
+}
+.hero.busca h1 {
+  max-width: 20ch;
+  font-size: clamp(2rem, 5vw, 3.9rem);
+}
+.hero .apoio {
+  max-width: 26ch;
+  margin-top: 16px;
+  font-size: clamp(1.15rem, 2.2vw, 1.6rem);
+  line-height: 1.15;
+  color: #b3aea6;
+  text-wrap: balance;
+}
+.hero .rotulo { margin-bottom: 20px; }
+.hero-apoio {
+  max-width: 42ch;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+/* O texto de apoio e o botão da vitrine dividem a mesma coluna do hero,
+   um embaixo do outro. */
+.hero-acao {
+  display: grid;
+  justify-items: start;
+  gap: 24px;
+}
+
+.pista {
+  position: absolute;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1;
+  width: 1px;
+  height: 36px;
+  background: rgba(236, 232, 225, 0.4);
+  animation: pista 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+@keyframes pista {
+  0%   { transform: translate(-50%, 0); opacity: 0.25; }
+  45%  { transform: translate(-50%, 8px); opacity: 0.85; }
+  100% { transform: translate(-50%, 0); opacity: 0.25; }
+}
+
+/* ---------- título e texto de seção ---------- */
+
+.titulo {
+  max-width: 26ch;
+  font-size: clamp(1.6rem, 3.4vw, 2.65rem);
+}
+.textos {
+  display: grid;
+  gap: 28px;
+  margin-top: 36px;
+  max-width: 62ch;
+}
+/* O título abre a coluna de conteúdo; o que vem depois dele precisa de
+   respiro, senão a lista encosta na frase. */
+.titulo + .blocos,
+.titulo + .processo { margin-top: 48px; }
+
+/* ---------- cases ---------- */
+
+.cases { display: grid; gap: 80px; }
+.case { display: grid; gap: 32px; align-items: center; }
+/* As frases dos cases são parágrafos, não legendas de uma linha:
+   corpo menor, medida mais larga e entrelinha de leitura. */
+.case .frase {
+  max-width: 38ch;
+  font-size: clamp(1.05rem, 1.5vw, 1.3rem);
+  line-height: 1.5;
+  color: #d8d3cb;
+  text-wrap: pretty;
+}
+.case .rotulo { margin-bottom: 16px; }
+
+/* ---------- vitrine ---------- */
+
+/* Os cases da LP de arquitetos são blocos alternados, um por vez. Aqui
+   a vitrine é o argumento principal: os filmes precisam ser vistos
+   juntos, então viram grade — dois por linha a partir de 768px. */
+.vitrine { display: grid; gap: 56px; }
+.editorial + .vitrine { margin-top: 64px; }
+.filme .rotulo { margin-top: 20px; }
+/* São três filmes, e três não cabem numa grade de dois sem deixar um
+   órfão: o primeiro ocupa a linha inteira e os outros dois dividem a de
+   baixo. De quebra, dá hierarquia — o filme de abertura da vitrine. */
+.filme.destaque .frase {
+  max-width: 44ch;
+  font-size: clamp(1.1rem, 1.7vw, 1.45rem);
+}
+.filme .frase {
+  margin-top: 10px;
+  max-width: 34ch;
+  font-size: clamp(1rem, 1.35vw, 1.2rem);
+  line-height: 1.45;
+  color: #d8d3cb;
+  text-wrap: pretty;
+}
+
+/* Texto que ainda não existe fica marcado, nunca escrito como frase
+   pronta — placeholder plausível vai ao ar afirmando o que não houve. */
+.pendente {
+  font-family: var(--sans);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+  border-bottom: 1px dashed currentColor;
+}
+
+/* ---------- por que investir ---------- */
+
+/* Mesmo desenho do processo — fios de 1px separando —, mas sem índice:
+   não são etapas em ordem, são três razões independentes. */
+.blocos {
+  display: grid;
+  gap: 1px;
+  background: var(--linha);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.blocos li {
+  background: var(--bg);
+  padding: 32px 0;
+}
+.blocos .display {
+  max-width: 20ch;
+  margin: 0;
+  font-size: 1.2rem;
+  line-height: 1.3;
+}
+.blocos .corpo {
+  max-width: 30ch;
+  margin-top: 14px;
+  font-size: 0.9375rem;
+}
+
+/* ---------- manifesto ---------- */
+
+.manifesto {
+  display: grid;
+  gap: 24px;
+}
+/* A medida vai no parágrafo, não no contêiner: `ch` se resolve pela
+   fonte do próprio elemento, e o contêiner é sans enquanto o texto é
+   serifado e bem maior — 28ch ali viravam 22ch de leitura. */
+.manifesto .eco {
+  max-width: 30ch;
+  font-size: clamp(1.2rem, 2.2vw, 1.65rem);
+  line-height: 1.25;
+  color: var(--ink-medio);
+}
+/* As quebras da estrofe são do texto, não do navegador: cada linha é
+   uma possibilidade, e juntá-las desmancharia o ritmo. */
+.manifesto .estrofe {
+  max-width: 48ch;
+  font-size: clamp(1.1rem, 1.9vw, 1.45rem);
+  line-height: 1.7;
+  color: #d8d3cb;
+  text-wrap: pretty;
+}
+/* Cada linha da estrofe é um bloco, não um <br>: o recuo pendente só
+   vale para a primeira linha de um bloco, e com <br> ele indentava
+   justamente as frases inteiras em vez das continuações. Assim, no
+   celular, frase nova encosta na margem e continuação recua. */
+.manifesto .estrofe p {
+  margin: 0;
+  padding-left: 1.1em;
+  text-indent: -1.1em;
+}
+.manifesto .corpo { max-width: 52ch; }
+
+/* ---------- processo ---------- */
+
+.processo {
+  display: grid;
+  gap: 1px;
+  background: var(--linha);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.processo li {
+  background: var(--bg);
+  padding: 32px 0;
+}
+.processo .indice { color: rgba(255, 96, 0, 0.8); }
+.processo .display {
+  max-width: 22ch;
+  margin: 16px 0 0;
+  font-size: 1.2rem;
+  line-height: 1.35;
+}
+.processo .corpo {
+  max-width: 30ch;
+  margin-top: 14px;
+  font-size: 0.9375rem;
+}
+
+/* ---------- convite ---------- */
+
+/* O convite é o fim da leitura: fundo um tom acima e um fio no topo
+   marcam que a página virou outra coisa. */
+.convite {
+  padding: 112px var(--margem);
+  text-align: center;
+  background: var(--bg-alto);
+  border-top: 1px solid var(--linha);
+}
+.convite h2 {
+  max-width: 18ch;
+  margin: 0 auto;
+  font-size: clamp(1.9rem, 5vw, 3.5rem);
+}
+.botao {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 48px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  padding: 16px 36px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: opacity 0.15s;
+}
+.botao:hover { opacity: 0.9; }
+
+/* O botão do hero não leva a contato, leva à vitrine: mesmo formato do
+   principal, mas em contorno, pra não disputar com ele. */
+.botao.fantasma {
+  margin-top: 0;
+  background: transparent;
+  color: var(--ink);
+  padding: 13px 28px;
+  font-weight: 500;
+  box-shadow: inset 0 0 0 1px rgba(236, 232, 225, 0.35);
+  transition: box-shadow 0.25s, color 0.25s;
+}
+.botao.fantasma:hover {
+  opacity: 1;
+  color: #fff;
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+
+/* ---------- WhatsApp flutuante ---------- */
+
+.flutuante {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  text-decoration: none;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+
+  /* nasce escondido; o JS solta depois da primeira dobra */
+  opacity: 0;
+  transform: translateY(14px);
+  pointer-events: none;
+  transition:
+    opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.flutuante.visivel {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.flutuante svg { flex-shrink: 0; }
+
+/* No celular fica só o ícone: uma pílula com texto cobriria conteúdo. */
+.flutuante span {
+  display: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding-right: 6px;
+  white-space: nowrap;
+}
+
+@media (min-width: 768px) {
+  .flutuante {
+    right: 28px;
+    bottom: 28px;
+    padding: 14px 18px;
+  }
+  .flutuante span { display: inline; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flutuante { transition: none; transform: none; }
+}
+
+
+/* ---------- teatro (filme em tela cheia) ---------- */
+
+.teatro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(6, 6, 6, 0.94);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.teatro.aberto { opacity: 1; }
+
+/* O quadro cresce até o que couber na tela, sempre em 16:9 */
+.teatro-quadro {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  width: min(100%, 1600px, calc((100vh - 120px) * 16 / 9));
+  aspect-ratio: 16 / 9;
+  background: #000;
+  box-shadow: 0 40px 120px rgba(0, 0, 0, 0.6);
+}
+.teatro-quadro iframe,
+.teatro-quadro video {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+.teatro-fechar {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 1;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(236, 232, 225, 0.1);
+  color: var(--ink);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.teatro-fechar:hover { background: rgba(236, 232, 225, 0.2); }
+/* o anel padrão do navegador é azul; aqui ele usa o laranja da marca */
+.teatro-fechar:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* com o filme aberto, nada de rolagem atrás nem botão flutuante por cima */
+body.travado { overflow: hidden; }
+body.travado .flutuante { opacity: 0; pointer-events: none; }
+
+@media (min-width: 768px) {
+  .teatro { padding: 40px; }
+  .teatro-fechar { top: 24px; right: 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .teatro { transition: none; }
+}
+
+/* ---------- rodapé ---------- */
+
+.rodape {
+  background: var(--bg-alto);
+  border-top: 1px solid var(--linha);
+  padding: 40px var(--margem);
+}
+.rodape .interno {
+  max-width: var(--largura);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+}
+.rodape .aviso {
+  max-width: var(--largura);
+  margin: 28px auto 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--linha);
+  font-size: 0.6875rem;
+  line-height: 1.6;
+  color: rgba(139, 135, 127, 0.85);
+  text-align: center;
+}
+
+.rodape .assinatura {
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin: 0;
+}
+
+/* ---------- responsivo ---------- */
+
+@media (min-width: 900px) {
+  .hero-grade {
+    grid-template-columns: repeat(12, 1fr);
+    align-items: end;
+    gap: 56px;
+  }
+  .hero-titulo { grid-column: span 7; }
+  .hero-acao { grid-column: span 5; padding-bottom: 10px; }
+}
+
+@media (min-width: 768px) {
+  :root { --margem: 40px; }
+
+  .secao { padding: 144px var(--margem); }
+  .editorial { grid-template-columns: repeat(12, 1fr); gap: 64px; }
+  .col-rotulo { grid-column: span 3; }
+  .col-conteudo { grid-column: span 9; }
+
+  .hero-texto { padding-bottom: 72px; }
+  .marca { padding: 40px var(--margem); }
+
+  .cases { gap: 112px; }
+  .case { grid-template-columns: repeat(12, 1fr); gap: 56px; }
+  .case .peca-coluna { grid-column: span 7; }
+  .case .texto-coluna { grid-column: span 5; }
+  .case.invertido .peca-coluna { grid-column: 6 / span 7; grid-row: 1; }
+  .case.invertido .texto-coluna { grid-column: 1 / span 5; grid-row: 1; }
+
+  .vitrine { grid-template-columns: repeat(2, 1fr); column-gap: 40px; row-gap: 72px; }
+  .vitrine .destaque { grid-column: 1 / -1; }
+
+  .blocos { grid-template-columns: repeat(3, 1fr); }
+  .blocos li { padding: 40px 28px; }
+  .blocos .display { font-size: 1.35rem; }
+
+  .manifesto { gap: 32px; }
+
+  .processo { grid-template-columns: repeat(3, 1fr); }
+  .processo li { padding: 40px 28px; }
+  .processo .display { font-size: 1.35rem; }
+
+  .convite { padding: 176px var(--margem); }
+
+  .rodape .interno { flex-direction: row; justify-content: space-between; text-align: left; }
+  .rodape .aviso { text-align: left; }
+
+  .corpo { font-size: 1.0625rem; }
+  .peca .legenda { padding: 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .peca, .case:hover .peca, .filme:hover .peca { transition: none; transform: none; }
+  [data-revelar] { opacity: 1; transform: none; transition: none; }
+  .pista { animation: none; }
+  .peca img, .peca video, .peca:hover img, .peca:hover video { transition: none; transform: none; }
+}
